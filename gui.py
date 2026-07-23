@@ -29,12 +29,12 @@ ATTENDANCE_DIR = "data/attendance"
 
 # Change this if your device has more than one camera and the wrong
 # one opens by default (0 = first camera Windows/Linux finds).
-CAMERA_INDEX = 0
+CAMERA_INDEX = 2
 
 WINDOW_WIDTH = 1024
 WINDOW_HEIGHT = 600
-PREVIEW_WIDTH = 480
-PREVIEW_HEIGHT = 360
+PREVIEW_WIDTH = 400
+PREVIEW_HEIGHT = 260
 FRAME_POLL_MS = 40  # ~25 fps preview refresh
 
 BASE_FONT = ("Arial", 14)
@@ -171,7 +171,10 @@ class CameraSession:
             self._status_message = text
 
     def _run(self):
-        cap = cv2.VideoCapture(self.camera_index)
+        cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+        if not cap.isOpened():
+            # Fall back to default backend in case CAP_DSHOW isn't supported
+            cap = cv2.VideoCapture(self.camera_index)
         if not cap.isOpened():
             self._set_status(
                 f"Could not open camera index {self.camera_index}. "
@@ -236,7 +239,11 @@ class AttendanceApp:
         self.root = root
         self.root.title(WINDOW_TITLE)
         self.root.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
-        self.root.minsize(WINDOW_WIDTH, WINDOW_HEIGHT)
+        self.root.minsize(800, 480)
+        try:
+            self.root.state("zoomed")  # start maximized (Windows); falls back gracefully elsewhere
+        except tk.TclError:
+            pass
 
         self.engine = FaceEngine(encodings_path=ENCODINGS_PATH)
         self.attendance = AttendanceManager(export_dir=ATTENDANCE_DIR)
@@ -376,20 +383,17 @@ class AttendanceApp:
     # -----------------------------------------------------------
 
     def _build_add_screen(self, frame):
-        tk.Label(frame, text="Add Person", font=HEADER_FONT).pack(pady=(20, 10))
+        tk.Label(frame, text="Add Person", font=HEADER_FONT).pack(pady=(12, 6))
 
         name_row = tk.Frame(frame)
-        name_row.pack(pady=6)
+        name_row.pack(pady=4)
         tk.Label(name_row, text="Name:", font=BUTTON_FONT).pack(side="left", padx=8)
         self.add_name_entry = tk.Entry(name_row, font=BASE_FONT, width=24)
         self.add_name_entry.pack(side="left", padx=8)
         self.add_name_entry.bind("<FocusIn>", lambda e: self._open_keyboard(self.add_name_entry))
 
-        self.add_preview_label = tk.Label(frame, bg="black", width=PREVIEW_WIDTH, height=PREVIEW_HEIGHT)
-        self.add_preview_label.pack(pady=10)
-
         btn_row = tk.Frame(frame)
-        btn_row.pack(pady=10)
+        btn_row.pack(pady=6)
         self.add_start_btn = ttk.Button(btn_row, text="Start Camera", style="Action.TButton",
                                          command=self._start_add_person)
         self.add_start_btn.pack(side="left", padx=10)
@@ -401,8 +405,11 @@ class AttendanceApp:
         self.add_finish_btn.pack(side="left", padx=10)
 
         self.add_status_label = tk.Label(frame, text="Enter a name, then tap Start Camera.",
-                                          font=STATUS_FONT, fg="gray", wraplength=700, justify="center")
-        self.add_status_label.pack(pady=8)
+                                          font=STATUS_FONT, fg="gray", wraplength=600, justify="center")
+        self.add_status_label.pack(pady=6)
+
+        self.add_preview_label = tk.Label(frame, bg="black", width=PREVIEW_WIDTH, height=PREVIEW_HEIGHT)
+        self.add_preview_label.pack(pady=6)
 
     def _start_add_person(self):
         name = self.add_name_entry.get().strip()
@@ -481,17 +488,17 @@ class AttendanceApp:
     # -----------------------------------------------------------
 
     def _build_scan_screen(self, frame):
-        tk.Label(frame, text="Take Attendance", font=HEADER_FONT).pack(pady=(20, 10))
-
-        self.scan_preview_label = tk.Label(frame, bg="black", width=PREVIEW_WIDTH, height=PREVIEW_HEIGHT)
-        self.scan_preview_label.pack(pady=10)
+        tk.Label(frame, text="Take Attendance", font=HEADER_FONT).pack(pady=(12, 6))
 
         self.scan_toggle_btn = ttk.Button(frame, text="Start Scanning", style="Action.TButton",
                                            command=self._toggle_scanning)
-        self.scan_toggle_btn.pack(pady=10)
+        self.scan_toggle_btn.pack(pady=6)
 
         self.scan_status_label = tk.Label(frame, text="Idle", font=STATUS_FONT, fg="gray")
-        self.scan_status_label.pack(pady=6)
+        self.scan_status_label.pack(pady=4)
+
+        self.scan_preview_label = tk.Label(frame, bg="black", width=PREVIEW_WIDTH, height=PREVIEW_HEIGHT)
+        self.scan_preview_label.pack(pady=6)
 
     def _toggle_scanning(self):
         if self.active_session and self.active_session.is_running():
