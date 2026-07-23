@@ -45,23 +45,33 @@ python main.py
 
 ## 3. Using the app
 
-**Add Person tab** — type a name, click "Open Camera & Capture". A camera
-window opens; press `c` a few times (3–5 samples from slightly different
-angles/expressions gives much better accuracy) then `q` to finish.
+The GUI is touch-friendly: a sidebar of large buttons switches between
+screens, the camera preview is embedded directly in the window, and every
+action is a big tappable button — no keyboard shortcuts needed. Tapping the
+Name field pops up an on-screen keyboard for devices with no physical
+keyboard attached.
 
-**Remove Person tab** — select someone from the list and click "Remove
-Selected". This deletes their stored face data and clears today's attendance
-mark for them.
+**Add Person** — tap the Name field (on-screen keyboard appears), type a
+name, tap "Done" on the keyboard, then tap "Start Camera". The live preview
+appears in the window. Tap "Capture Sample" 3–5 times from slightly
+different angles/expressions (more samples = better accuracy), then tap
+"Finish & Save".
 
-**Take Attendance tab** — click "Start Scanning". A camera window opens and
-recognizes anyone in the roster automatically, drawing a green box + name
-when matched (red box + "Unknown" otherwise). Each newly recognized person is
-marked present with a timestamp and the JSON file is re-exported instantly.
-Press `q` in the camera window (or "Stop Scanning" in the app) to stop.
+**Remove Person** — tap someone in the list, tap "Remove Selected". This
+deletes their stored face data and clears today's attendance mark for them.
 
-**Dashboard tab** — shows total registered, total present, total absent, and
-a live table of everyone's status. "Export attendance.json" lets you manually
+**Take Attendance** — tap "Start Scanning". The embedded preview shows live
+recognition, drawing a green box + name when matched (red box + "Unknown"
+otherwise). Each newly recognized person is marked present with a timestamp
+and the JSON file is re-exported instantly. Tap "Stop Scanning" to end.
+
+**Dashboard** — shows total registered, total present, total absent, and a
+live table of everyone's status. "Export attendance.json" lets you manually
 re-export at any time.
+
+### If the wrong camera opens
+Change `CAMERA_INDEX` near the top of `gui.py` (default `0` = first camera
+found). Try `1`, `2`, etc. if your device has more than one.
 
 ## 4. Where the data lives
 
